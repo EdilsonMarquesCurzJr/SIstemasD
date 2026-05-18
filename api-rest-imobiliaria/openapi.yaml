@@ -1,0 +1,863 @@
+openapi: 3.0.0
+info:
+  title: API Sistema Imobiliário
+  description: |
+    API RESTful para gerenciamento de sistema imobiliário com endpoints para clientes, imóveis e locações.
+
+    **Padrão de Design:** API Design First (OpenAPI 3.0)
+    **Documentação Interativa:** Swagger UI
+  version: 1.0.0
+  contact:
+    name: Suporte API
+    email: suporte@sistemaimo.com.br
+  license:
+    name: MIT
+
+servers:
+  - url: http://localhost:3000
+    description: Servidor de Desenvolvimento (JSON Server)
+  - url: https://api.sistemaimo.com.br
+    description: Servidor de Produção
+
+tags:
+  - name: Clientes
+    description: Operações relacionadas a clientes
+  - name: Imóveis
+    description: Operações relacionadas a imóveis
+  - name: Locações
+    description: Operações relacionadas a locações
+
+paths:
+  /clientes:
+    get:
+      tags:
+        - Clientes
+      summary: Listar todos os clientes
+      description: Retorna uma lista completa de todos os clientes cadastrados no sistema
+      operationId: listClientes
+      responses:
+        "200":
+          description: Lista de clientes recuperada com sucesso
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Cliente"
+              example:
+                - id: 1
+                  nome: João Silva
+                  cpf: "123.456.789-00"
+                  telefone: "(11) 98765-4321"
+                  email: joao.silva@email.com
+                - id: 2
+                  nome: Maria Santos
+                  cpf: "987.654.321-11"
+                  telefone: "(11) 99876-5432"
+                  email: maria.santos@email.com
+        "500":
+          description: Erro interno do servidor
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erro"
+
+    post:
+      tags:
+        - Clientes
+      summary: Criar novo cliente
+      description: Cria um novo cliente no sistema
+      operationId: createCliente
+      requestBody:
+        required: true
+        description: Dados do cliente a ser criado
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClienteInput"
+            example:
+              nome: Carlos Oliveira
+              cpf: "456.789.123-22"
+              telefone: "(21) 98765-4321"
+              email: carlos.oliveira@email.com
+      responses:
+        "201":
+          description: Cliente criado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cliente"
+              example:
+                id: 3
+                nome: Carlos Oliveira
+                cpf: "456.789.123-22"
+                telefone: "(21) 98765-4321"
+                email: carlos.oliveira@email.com
+        "400":
+          description: Dados inválidos ou incompletos
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erro"
+              example:
+                mensagem: Validação falhou
+                detalhes:
+                  - campo: cpf
+                    erro: CPF já cadastrado
+        "500":
+          description: Erro interno do servidor
+
+  /clientes/{id}:
+    get:
+      tags:
+        - Clientes
+      summary: Obter cliente por ID
+      description: Retorna os detalhes de um cliente específico
+      operationId: getClienteById
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID do cliente
+          schema:
+            type: integer
+            example: 1
+      responses:
+        "200":
+          description: Cliente encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cliente"
+              example:
+                id: 1
+                nome: João Silva
+                cpf: "123.456.789-00"
+                telefone: "(11) 98765-4321"
+                email: joao.silva@email.com
+        "404":
+          description: Cliente não encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erro"
+              example:
+                mensagem: Cliente com ID 999 não encontrado
+        "500":
+          description: Erro interno do servidor
+
+    put:
+      tags:
+        - Clientes
+      summary: Atualizar cliente
+      description: Atualiza os dados de um cliente existente
+      operationId: updateCliente
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID do cliente
+          schema:
+            type: integer
+            example: 1
+      requestBody:
+        required: true
+        description: Novos dados do cliente
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClienteInput"
+            example:
+              nome: João Silva Atualizado
+              cpf: "123.456.789-00"
+              telefone: "(11) 99999-9999"
+              email: joao.novo@email.com
+      responses:
+        "200":
+          description: Cliente atualizado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cliente"
+              example:
+                id: 1
+                nome: João Silva Atualizado
+                cpf: "123.456.789-00"
+                telefone: "(11) 99999-9999"
+                email: joao.novo@email.com
+        "400":
+          description: Dados inválidos
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erro"
+        "404":
+          description: Cliente não encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erro"
+        "500":
+          description: Erro interno do servidor
+
+    delete:
+      tags:
+        - Clientes
+      summary: Deletar cliente
+      description: Remove um cliente do sistema
+      operationId: deleteCliente
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID do cliente
+          schema:
+            type: integer
+            example: 1
+      responses:
+        "204":
+          description: Cliente deletado com sucesso
+        "404":
+          description: Cliente não encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erro"
+        "500":
+          description: Erro interno do servidor
+
+  /imoveis:
+    get:
+      tags:
+        - Imóveis
+      summary: Listar todos os imóveis
+      description: Retorna uma lista completa de todos os imóveis cadastrados
+      operationId: listImoveis
+      parameters:
+        - name: disponivel
+          in: query
+          required: false
+          description: Filtrar por disponibilidade (true/false)
+          schema:
+            type: boolean
+        - name: tipo
+          in: query
+          required: false
+          description: Filtrar por tipo de imóvel
+          schema:
+            type: string
+            enum: [apartamento, casa, kitnet, sala]
+      responses:
+        "200":
+          description: Lista de imóveis recuperada com sucesso
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Imovel"
+              example:
+                - id: 1
+                  endereco: "Rua das Flores, 123 - São Paulo, SP"
+                  tipo: apartamento
+                  valorAluguel: 2500.00
+                  disponivel: true
+                - id: 2
+                  endereco: "Av. Paulista, 1000 - São Paulo, SP"
+                  tipo: apartamento
+                  valorAluguel: 4500.00
+                  disponivel: false
+        "500":
+          description: Erro interno do servidor
+
+    post:
+      tags:
+        - Imóveis
+      summary: Criar novo imóvel
+      description: Cria um novo imóvel no sistema
+      operationId: createImovel
+      requestBody:
+        required: true
+        description: Dados do imóvel a ser criado
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ImovelInput"
+            example:
+              endereco: "Rua das Violetas, 456 - Rio de Janeiro, RJ"
+              tipo: casa
+              valorAluguel: 3200.00
+              disponivel: true
+      responses:
+        "201":
+          description: Imóvel criado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Imovel"
+              example:
+                id: 3
+                endereco: "Rua das Violetas, 456 - Rio de Janeiro, RJ"
+                tipo: casa
+                valorAluguel: 3200.00
+                disponivel: true
+        "400":
+          description: Dados inválidos ou incompletos
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erro"
+              example:
+                mensagem: Validação falhou
+                detalhes:
+                  - campo: valorAluguel
+                    erro: Valor deve ser maior que 0
+        "500":
+          description: Erro interno do servidor
+
+  /imoveis/{id}:
+    get:
+      tags:
+        - Imóveis
+      summary: Obter imóvel por ID
+      description: Retorna os detalhes de um imóvel específico
+      operationId: getImovelById
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID do imóvel
+          schema:
+            type: integer
+            example: 1
+      responses:
+        "200":
+          description: Imóvel encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Imovel"
+              example:
+                id: 1
+                endereco: "Rua das Flores, 123 - São Paulo, SP"
+                tipo: apartamento
+                valorAluguel: 2500.00
+                disponivel: true
+        "404":
+          description: Imóvel não encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erro"
+        "500":
+          description: Erro interno do servidor
+
+    put:
+      tags:
+        - Imóveis
+      summary: Atualizar imóvel
+      description: Atualiza os dados de um imóvel existente
+      operationId: updateImovel
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID do imóvel
+          schema:
+            type: integer
+            example: 1
+      requestBody:
+        required: true
+        description: Novos dados do imóvel
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ImovelInput"
+            example:
+              endereco: "Rua das Flores, 123 - São Paulo, SP"
+              tipo: apartamento
+              valorAluguel: 2700.00
+              disponivel: false
+      responses:
+        "200":
+          description: Imóvel atualizado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Imovel"
+        "400":
+          description: Dados inválidos
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erro"
+        "404":
+          description: Imóvel não encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erro"
+        "500":
+          description: Erro interno do servidor
+
+    delete:
+      tags:
+        - Imóveis
+      summary: Deletar imóvel
+      description: Remove um imóvel do sistema
+      operationId: deleteImovel
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID do imóvel
+          schema:
+            type: integer
+            example: 1
+      responses:
+        "204":
+          description: Imóvel deletado com sucesso
+        "404":
+          description: Imóvel não encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erro"
+        "500":
+          description: Erro interno do servidor
+
+  /locacoes:
+    get:
+      tags:
+        - Locações
+      summary: Listar todas as locações
+      description: Retorna uma lista completa de todas as locações cadastradas
+      operationId: listLocacoes
+      parameters:
+        - name: clienteId
+          in: query
+          required: false
+          description: Filtrar por ID do cliente
+          schema:
+            type: integer
+        - name: imovelId
+          in: query
+          required: false
+          description: Filtrar por ID do imóvel
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Lista de locações recuperada com sucesso
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Locacao"
+              example:
+                - id: 1
+                  dataInicio: "2024-01-15"
+                  dataFim: "2025-01-15"
+                  valorMensal: 2500.00
+                  clienteId: 1
+                  imovelId: 1
+                - id: 2
+                  dataInicio: "2024-02-01"
+                  dataFim: "2026-02-01"
+                  valorMensal: 4500.00
+                  clienteId: 2
+                  imovelId: 2
+        "500":
+          description: Erro interno do servidor
+
+    post:
+      tags:
+        - Locações
+      summary: Criar nova locação
+      description: Cria uma nova locação no sistema
+      operationId: createLocacao
+      requestBody:
+        required: true
+        description: Dados da locação a ser criada
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LocacaoInput"
+            example:
+              dataInicio: "2024-03-01"
+              dataFim: "2025-03-01"
+              valorMensal: 3200.00
+              clienteId: 3
+              imovelId: 3
+      responses:
+        "201":
+          description: Locação criada com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Locacao"
+              example:
+                id: 3
+                dataInicio: "2024-03-01"
+                dataFim: "2025-03-01"
+                valorMensal: 3200.00
+                clienteId: 3
+                imovelId: 3
+        "400":
+          description: Dados inválidos ou incompletos
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erro"
+              example:
+                mensagem: Validação falhou
+                detalhes:
+                  - campo: clienteId
+                    erro: Cliente não existe
+                  - campo: dataFim
+                    erro: Data final deve ser posterior à data inicial
+        "404":
+          description: Cliente ou Imóvel não encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erro"
+        "500":
+          description: Erro interno do servidor
+
+  /locacoes/{id}:
+    get:
+      tags:
+        - Locações
+      summary: Obter locação por ID
+      description: Retorna os detalhes de uma locação específica
+      operationId: getLocacaoById
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID da locação
+          schema:
+            type: integer
+            example: 1
+      responses:
+        "200":
+          description: Locação encontrada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Locacao"
+              example:
+                id: 1
+                dataInicio: "2024-01-15"
+                dataFim: "2025-01-15"
+                valorMensal: 2500.00
+                clienteId: 1
+                imovelId: 1
+        "404":
+          description: Locação não encontrada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erro"
+        "500":
+          description: Erro interno do servidor
+
+    put:
+      tags:
+        - Locações
+      summary: Atualizar locação
+      description: Atualiza os dados de uma locação existente
+      operationId: updateLocacao
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID da locação
+          schema:
+            type: integer
+            example: 1
+      requestBody:
+        required: true
+        description: Novos dados da locação
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LocacaoInput"
+            example:
+              dataInicio: "2024-01-15"
+              dataFim: "2025-06-15"
+              valorMensal: 2600.00
+              clienteId: 1
+              imovelId: 1
+      responses:
+        "200":
+          description: Locação atualizada com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Locacao"
+        "400":
+          description: Dados inválidos
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erro"
+        "404":
+          description: Locação não encontrada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erro"
+        "500":
+          description: Erro interno do servidor
+
+    delete:
+      tags:
+        - Locações
+      summary: Deletar locação
+      description: Remove uma locação do sistema
+      operationId: deleteLocacao
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID da locação
+          schema:
+            type: integer
+            example: 1
+      responses:
+        "204":
+          description: Locação deletada com sucesso
+        "404":
+          description: Locação não encontrada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erro"
+        "500":
+          description: Erro interno do servidor
+
+components:
+  schemas:
+    Cliente:
+      type: object
+      required:
+        - id
+        - nome
+        - cpf
+        - telefone
+        - email
+      properties:
+        id:
+          type: integer
+          description: Identificador único do cliente
+          example: 1
+        nome:
+          type: string
+          description: Nome completo do cliente
+          minLength: 3
+          maxLength: 255
+          example: João Silva
+        cpf:
+          type: string
+          description: CPF do cliente (formatado)
+          pattern: '^\d{3}\.\d{3}\.\d{3}-\d{2}$'
+          example: "123.456.789-00"
+        telefone:
+          type: string
+          description: Telefone do cliente
+          pattern: '^\(\d{2}\) \d{4,5}-\d{4}$'
+          example: "(11) 98765-4321"
+        email:
+          type: string
+          description: Email do cliente
+          format: email
+          example: joao.silva@email.com
+
+    ClienteInput:
+      type: object
+      required:
+        - nome
+        - cpf
+        - telefone
+        - email
+      properties:
+        nome:
+          type: string
+          minLength: 3
+          maxLength: 255
+          example: João Silva
+        cpf:
+          type: string
+          pattern: '^\d{3}\.\d{3}\.\d{3}-\d{2}$'
+          example: "123.456.789-00"
+        telefone:
+          type: string
+          pattern: '^\(\d{2}\) \d{4,5}-\d{4}$'
+          example: "(11) 98765-4321"
+        email:
+          type: string
+          format: email
+          example: joao.silva@email.com
+
+    Imovel:
+      type: object
+      required:
+        - id
+        - endereco
+        - tipo
+        - valorAluguel
+        - disponivel
+      properties:
+        id:
+          type: integer
+          description: Identificador único do imóvel
+          example: 1
+        endereco:
+          type: string
+          description: Endereço completo do imóvel
+          minLength: 10
+          maxLength: 500
+          example: "Rua das Flores, 123 - São Paulo, SP"
+        tipo:
+          type: string
+          description: Tipo de imóvel
+          enum:
+            - apartamento
+            - casa
+            - kitnet
+            - sala
+          example: apartamento
+        valorAluguel:
+          type: number
+          format: double
+          description: Valor do aluguel mensal em reais
+          minimum: 0.01
+          example: 2500.00
+        disponivel:
+          type: boolean
+          description: Indica se o imóvel está disponível para locação
+          example: true
+
+    ImovelInput:
+      type: object
+      required:
+        - endereco
+        - tipo
+        - valorAluguel
+        - disponivel
+      properties:
+        endereco:
+          type: string
+          minLength: 10
+          maxLength: 500
+          example: "Rua das Flores, 123 - São Paulo, SP"
+        tipo:
+          type: string
+          enum:
+            - apartamento
+            - casa
+            - kitnet
+            - sala
+          example: apartamento
+        valorAluguel:
+          type: number
+          format: double
+          minimum: 0.01
+          example: 2500.00
+        disponivel:
+          type: boolean
+          example: true
+
+    Locacao:
+      type: object
+      required:
+        - id
+        - dataInicio
+        - dataFim
+        - valorMensal
+        - clienteId
+        - imovelId
+      properties:
+        id:
+          type: integer
+          description: Identificador único da locação
+          example: 1
+        dataInicio:
+          type: string
+          format: date
+          description: Data de início da locação (YYYY-MM-DD)
+          example: "2024-01-15"
+        dataFim:
+          type: string
+          format: date
+          description: Data de término da locação (YYYY-MM-DD)
+          example: "2025-01-15"
+        valorMensal:
+          type: number
+          format: double
+          description: Valor mensal da locação em reais
+          minimum: 0.01
+          example: 2500.00
+        clienteId:
+          type: integer
+          description: ID do cliente associado
+          example: 1
+        imovelId:
+          type: integer
+          description: ID do imóvel associado
+          example: 1
+
+    LocacaoInput:
+      type: object
+      required:
+        - dataInicio
+        - dataFim
+        - valorMensal
+        - clienteId
+        - imovelId
+      properties:
+        dataInicio:
+          type: string
+          format: date
+          example: "2024-01-15"
+        dataFim:
+          type: string
+          format: date
+          example: "2025-01-15"
+        valorMensal:
+          type: number
+          format: double
+          minimum: 0.01
+          example: 2500.00
+        clienteId:
+          type: integer
+          example: 1
+        imovelId:
+          type: integer
+          example: 1
+
+    Erro:
+      type: object
+      required:
+        - mensagem
+      properties:
+        mensagem:
+          type: string
+          description: Mensagem de erro
+          example: Recurso não encontrado
+        detalhes:
+          type: array
+          description: Detalhes adicionais do erro
+          items:
+            type: object
+            properties:
+              campo:
+                type: string
+              erro:
+                type: string
+          example:
+            - campo: id
+              erro: ID inválido

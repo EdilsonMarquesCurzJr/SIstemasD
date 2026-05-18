@@ -1,0 +1,25 @@
+{
+  "name": "api-rest-imobiliaria",
+  "version": "1.0.0",
+  "description": "API RESTful Sistema Imobiliário com OpenAPI 3.0 e JSON Server",
+  "main": "server.js",
+  "scripts": {
+    "start": "json-server --watch db.json --port 3000",
+    "start-with-routes": "json-server --watch db.json --port 3000 --routes routes.json",
+    "dev": "json-server --watch db.json --port 3000 --delay 500"
+  },
+  "keywords": [
+    "REST API",
+    "OpenAPI",
+    "Swagger",
+    "JSON Server",
+    "Real Estate",
+    "Sistema Imobiliário"
+  ],
+  "author": "Seu Nome",
+  "license": "MIT",
+  "dependencies": {
+    "json-server": "^0.17.4"
+  },
+  "devDependencies": {}
+}

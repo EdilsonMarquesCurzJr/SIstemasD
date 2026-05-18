@@ -1,0 +1,5 @@
+{
+  "/api/*": "/$1",
+  "/clientes/:id/locacoes": "/locacoes?clienteId=:id",
+  "/imoveis/:id/locacoes": "/locacoes?imovelId=:id"
+}

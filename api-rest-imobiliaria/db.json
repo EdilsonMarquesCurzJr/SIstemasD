@@ -1,0 +1,140 @@
+{
+  "clientes": [
+    {
+      "id": 1,
+      "nome": "João Silva",
+      "cpf": "123.456.789-00",
+      "telefone": "(11) 98765-4321",
+      "email": "joao.silva@email.com"
+    },
+    {
+      "id": 2,
+      "nome": "Maria Santos",
+      "cpf": "987.654.321-11",
+      "telefone": "(11) 99876-5432",
+      "email": "maria.santos@email.com"
+    },
+    {
+      "id": 3,
+      "nome": "Carlos Oliveira",
+      "cpf": "456.789.123-22",
+      "telefone": "(21) 98765-4321",
+      "email": "carlos.oliveira@email.com"
+    },
+    {
+      "id": 4,
+      "nome": "Ana Costa",
+      "cpf": "789.123.456-33",
+      "telefone": "(31) 99999-8888",
+      "email": "ana.costa@email.com"
+    },
+    {
+      "id": 5,
+      "nome": "Pedro Ferreira",
+      "cpf": "321.654.987-44",
+      "telefone": "(85) 98888-7777",
+      "email": "pedro.ferreira@email.com"
+    }
+  ],
+  "imoveis": [
+    {
+      "id": 1,
+      "endereco": "Rua das Flores, 123 - Apto 101 - São Paulo, SP",
+      "tipo": "apartamento",
+      "valorAluguel": 2500.00,
+      "disponivel": true
+    },
+    {
+      "id": 2,
+      "endereco": "Av. Paulista, 1000 - Apto 2001 - São Paulo, SP",
+      "tipo": "apartamento",
+      "valorAluguel": 4500.00,
+      "disponivel": false
+    },
+    {
+      "id": 3,
+      "endereco": "Rua das Violetas, 456 - Rio de Janeiro, RJ",
+      "tipo": "casa",
+      "valorAluguel": 3200.00,
+      "disponivel": true
+    },
+    {
+      "id": 4,
+      "endereco": "Av. Brasil, 789 - Kitnet - Belo Horizonte, MG",
+      "tipo": "kitnet",
+      "valorAluguel": 1500.00,
+      "disponivel": true
+    },
+    {
+      "id": 5,
+      "endereco": "Rua do Comércio, 500 - Sala 301 - Curitiba, PR",
+      "tipo": "sala",
+      "valorAluguel": 2000.00,
+      "disponivel": false
+    },
+    {
+      "id": 6,
+      "endereco": "Rua Santa Catarina, 200 - Apto 405 - Belo Horizonte, MG",
+      "tipo": "apartamento",
+      "valorAluguel": 2800.00,
+      "disponivel": true
+    },
+    {
+      "id": 7,
+      "endereco": "Praia da Costa, 999 - Apto 1201 - Vila Velha, ES",
+      "tipo": "apartamento",
+      "valorAluguel": 5000.00,
+      "disponivel": true
+    }
+  ],
+  "locacoes": [
+    {
+      "id": 1,
+      "dataInicio": "2024-01-15",
+      "dataFim": "2025-01-15",
+      "valorMensal": 2500.00,
+      "clienteId": 1,
+      "imovelId": 1
+    },
+    {
+      "id": 2,
+      "dataInicio": "2024-02-01",
+      "dataFim": "2026-02-01",
+      "valorMensal": 4500.00,
+      "clienteId": 2,
+      "imovelId": 2
+    },
+    {
+      "id": 3,
+      "dataInicio": "2024-03-10",
+      "dataFim": "2025-03-10",
+      "valorMensal": 3200.00,
+      "clienteId": 3,
+      "imovelId": 3
+    },
+    {
+      "id": 4,
+      "dataInicio": "2024-04-01",
+      "dataFim": "2024-12-31",
+      "valorMensal": 1500.00,
+      "clienteId": 4,
+      "imovelId": 4
+    },
+    {
+      "id": 5,
+      "dataInicio": "2024-05-20",
+      "dataFim": "2025-05-20",
+      "valorMensal": 2800.00,
+      "clienteId": 5,
+      "imovelId": 6
+    },
+    {
+      "id": 6,
+      "dataInicio": "2023-12-01",
+      "dataFim": "2025-12-01",
+      "valorMensal": 5000.00,
+      "clienteId": 1,
+      "imovelId": 7
+    }
+  ]
+}
